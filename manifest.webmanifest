@@ -1,0 +1,17 @@
+{
+  "name": "4단계 트레이닝",
+  "short_name": "트레이닝",
+  "description": "펌핑활성화·폭발·최대펌핑·스트레치 4단계 트레이닝. 자극 근육 시각화, 앞/옆 시점, 시범 영상, 내 영상 폴더.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1018",
+  "theme_color": "#0d1018",
+  "lang": "ko",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
