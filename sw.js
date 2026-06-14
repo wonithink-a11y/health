@@ -1,4 +1,4 @@
-const CACHE = 'train4-v1';
+const CACHE = 'train4-v2';
 const ASSETS = [
   './',
   './index.html',
