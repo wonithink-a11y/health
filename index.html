@@ -81,11 +81,20 @@
   .myvids{margin-top:13px;padding-top:13px;border-top:1px solid var(--line)}
   .mv-h{font-size:12px;font-weight:800;color:var(--txt);margin-bottom:9px}
   .mv-h small{font-weight:400;color:var(--dim2);font-size:10.5px}
-  .vid-add{display:flex;gap:7px;margin-bottom:10px}
-  .vinput{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--txt);font-size:12.5px}
+  .vinput{min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--txt);font-size:12.5px}
   .vinput::placeholder{color:var(--dim2)}
+  .vid-add{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+  .vid-add input[id^="vtitle"]{flex:1 1 100%}
+  .vid-add input[id^="vin"]{flex:1 1 auto}
   .vaddbtn{flex:0 0 auto;background:var(--p1);color:#06201c;border:0;border-radius:10px;padding:9px 16px;font-size:12.5px;font-weight:800;cursor:pointer}
   .vaddbtn:active{transform:scale(.96)}
+  .vid-title{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line)}
+  .vid-title .vt-txt{flex:1;min-width:0;font-size:13px;font-weight:700;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+  .vord{flex:0 0 auto;width:20px;height:20px;border-radius:6px;background:var(--card2);color:var(--dim);font-size:11px;font-weight:800;display:grid;place-items:center}
+  .vedit{flex:0 0 auto;background:var(--card2);border:1px solid var(--line);color:var(--dim);font-size:11px;font-weight:700;padding:4px 8px;border-radius:8px;cursor:pointer}
+  .vmove{flex:0 0 auto;display:flex;gap:3px}
+  .vmv{width:26px;height:26px;border-radius:7px;background:var(--card2);border:1px solid var(--line);color:var(--txt);font-size:11px;cursor:pointer;padding:0}
+  .vmv:disabled{opacity:.3;cursor:default}
   .vid-list{display:flex;flex-direction:column;gap:9px}
   .vempty{font-size:11.5px;color:var(--dim2);text-align:center;padding:11px;background:var(--bg);border-radius:10px}
   .vid-item{background:var(--bg);border:1px solid var(--line);border-radius:11px;overflow:hidden}
@@ -452,19 +461,24 @@ function parseVid(u){u=(u||'').trim();if(!u)return null;
   if(/^https?:\/\//i.test(u))return{type:'other',id:'',url:u};
   if(/^[A-Za-z0-9_-]{6,}$/.test(u))return{type:'yt',id:u,url:'https://youtu.be/'+u};
   return null;}
-function vItem(v,del){
+function vItem(v,del,ren,mv,num){
+  mv=mv||'';const ord=num?`<span class="vord">${num}</span>`:'';
+  const title=v.title?esc(v.title):'<span style="color:var(--dim2)">(제목 없음 · 탭해서 입력)</span>';
+  const tbar=`<div class="vid-title">${ord}<span class="vt-txt" onclick="${ren}">${title}</span><button class="vedit" onclick="${ren}">✎</button>${mv}</div>`;
   if(v.type==='yt'){const th=`https://img.youtube.com/vi/${v.id}/hqdefault.jpg`;const vert=v.vertical||/\/shorts\//i.test(v.url||'');
-    return `<div class="vid-item"><div class="vid-thumb${vert?' vert':''}" onclick="playYt(this,'${v.id}',${vert})" style="background-image:url('${th}')"><div class="play">▶</div></div><div class="vid-meta"><span class="vplat yt">${vert?'Shorts':'YouTube'}</span><a class="vopen" href="${esc(v.url)}" target="_blank" rel="noopener">유튜브에서 열기 ↗</a><button class="vdel" onclick="${del}">삭제</button></div></div>`;}
-  if(v.type==='ig'){return `<div class="vid-item"><a class="ig-card" href="${esc(v.url)}" target="_blank" rel="noopener"><span class="igico">📷</span><span>인스타 릴스 보기</span><span class="varr">↗</span></a><div class="vid-meta"><span class="vplat ig">Instagram</span><span style="font-size:10.5px;color:var(--dim2)">탭하면 인스타에서 열림</span><button class="vdel" onclick="${del}">삭제</button></div></div>`;}
-  return `<div class="vid-item"><a class="ig-card" href="${esc(v.url)}" target="_blank" rel="noopener"><span class="igico">🔗</span><span>${esc(v.url.slice(0,38))}</span><span class="varr">↗</span></a><div class="vid-meta"><button class="vdel" onclick="${del}">삭제</button></div></div>`;}
+    return `<div class="vid-item">${tbar}<div class="vid-thumb${vert?' vert':''}" onclick="playYt(this,'${v.id}',${vert})" style="background-image:url('${th}')"><div class="play">▶</div></div><div class="vid-meta"><span class="vplat yt">${vert?'Shorts':'YouTube'}</span><a class="vopen" href="${esc(v.url)}" target="_blank" rel="noopener">유튜브에서 열기 ↗</a><button class="vdel" onclick="${del}">삭제</button></div></div>`;}
+  if(v.type==='ig'){return `<div class="vid-item">${tbar}<a class="ig-card" href="${esc(v.url)}" target="_blank" rel="noopener"><span class="igico">📷</span><span>인스타 릴스 보기</span><span class="varr">↗</span></a><div class="vid-meta"><span class="vplat ig">Instagram</span><span style="font-size:10.5px;color:var(--dim2)">탭하면 인스타에서 열림</span><button class="vdel" onclick="${del}">삭제</button></div></div>`;}
+  return `<div class="vid-item">${tbar}<a class="ig-card" href="${esc(v.url)}" target="_blank" rel="noopener"><span class="igico">🔗</span><span>${esc(v.url.slice(0,38))}</span><span class="varr">↗</span></a><div class="vid-meta"><button class="vdel" onclick="${del}">삭제</button></div></div>`;}
 function vidItems(exId){const list=vstore.get('vids:'+exId);
   if(!list.length)return '<div class="vempty">저장된 영상이 없습니다. 유튜브/인스타 링크를 붙여넣어 추가하세요.</div>';
-  return list.map((v,i)=>vItem(v,`delVid('${exId}',${i})`)).join('');}
-function vidsHtml(exId){return `<div class="myvids"><div class="mv-h">📌 내 영상 <small>(이 기기에 저장)</small></div><div class="vid-add"><input class="vinput" id="vin-${exId}" placeholder="유튜브/인스타 링크 붙여넣기"><button class="vaddbtn" onclick="addVid('${exId}')">추가</button></div><div class="vid-list" id="vlist-${exId}">${vidItems(exId)}</div></div>`;}
+  return list.map((v,i)=>vItem(v,`delVid('${exId}',${i})`,`renameVid('${exId}',${i})`)).join('');}
+function vidsHtml(exId){return `<div class="myvids"><div class="mv-h">📌 내 영상 <small>(이 기기에 저장)</small></div><div class="vid-add"><input class="vinput" id="vtitle-${exId}" placeholder="제목 (예: 이두 케이블 컬) — 선택"><input class="vinput" id="vin-${exId}" placeholder="유튜브/인스타 링크 붙여넣기"><button class="vaddbtn" onclick="addVid('${exId}')">추가</button></div><div class="vid-list" id="vlist-${exId}">${vidItems(exId)}</div></div>`;}
 function addVid(exId){const inp=document.getElementById('vin-'+exId);const v=parseVid(inp.value);
   if(!v){alert('유튜브 또는 인스타그램 링크를 붙여넣어 주세요.');return;}
-  const list=vstore.get('vids:'+exId);list.push({type:v.type,id:v.id,url:v.url,vertical:!!v.vertical,ts:Date.now()});vstore.set('vids:'+exId,list);
-  inp.value='';document.getElementById('vlist-'+exId).innerHTML=vidItems(exId);}
+  const tinp=document.getElementById('vtitle-'+exId);const title=tinp?tinp.value.trim():'';
+  const list=vstore.get('vids:'+exId);list.push({type:v.type,id:v.id,url:v.url,vertical:!!v.vertical,title,ts:Date.now()});vstore.set('vids:'+exId,list);
+  inp.value='';if(tinp)tinp.value='';document.getElementById('vlist-'+exId).innerHTML=vidItems(exId);}
+function renameVid(exId,i){const list=vstore.get('vids:'+exId);const v=list[i];if(!v)return;const t=prompt('영상 제목 (예: 이두 케이블 컬, 삼두 푸쉬다운)',v.title||'');if(t===null)return;v.title=t.trim();vstore.set('vids:'+exId,list);document.getElementById('vlist-'+exId).innerHTML=vidItems(exId);}
 function delVid(exId,i){const list=vstore.get('vids:'+exId);list.splice(i,1);vstore.set('vids:'+exId,list);document.getElementById('vlist-'+exId).innerHTML=vidItems(exId);}
 function playYt(el,id,vert){el.outerHTML=`<div class="vid-frame${vert?' vert':''}"><iframe src="https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0" allow="autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>`;}
 /* ===== 내 영상 존 (자유 폴더) ===== */
@@ -472,22 +486,25 @@ let curFolder=null;
 function getFolders(){return vstore.get('vfolders');}
 function setFolders(a){vstore.set('vfolders',a);}
 function addFolder(){const name=prompt('새 폴더 이름 (예: 가슴 루틴, 어깨 뽐뿌, 스트레칭)');if(!name||!name.trim())return;const fs=getFolders();const id='f'+Date.now();fs.push({id,name:name.trim()});setFolders(fs);curFolder=id;renderVideoZone();}
+function addPresetFolders(){const names=['가슴','등','어깨','이두','삼두','하체','복근','유산소'];const fs=getFolders();let first=null;names.forEach((n,k)=>{const id='f'+Date.now()+k;if(!first)first=id;fs.push({id,name:n});});setFolders(fs);curFolder=first;renderVideoZone();}
 function renameFolder(id){const fs=getFolders();const f=fs.find(x=>x.id===id);if(!f)return;const n=prompt('폴더 이름 변경',f.name);if(!n||!n.trim())return;f.name=n.trim();setFolders(fs);renderVideoZone();}
 function delFolder(id){if(!confirm('이 폴더와 안에 저장된 영상이 모두 삭제됩니다. 계속할까요?'))return;setFolders(getFolders().filter(x=>x.id!==id));try{localStorage.removeItem('vfvids:'+id);}catch(e){}delete VMEM['vfvids:'+id];if(curFolder===id)curFolder=null;renderVideoZone();}
 function selFolder(id){curFolder=id;renderVideoZone();}
-function addVidF(fid){const inp=document.getElementById('vinF');const v=parseVid(inp.value);if(!v){alert('유튜브 또는 인스타그램 링크를 붙여넣어 주세요.');return;}const list=vstore.get('vfvids:'+fid);list.push({type:v.type,id:v.id,url:v.url,vertical:!!v.vertical,ts:Date.now()});vstore.set('vfvids:'+fid,list);inp.value='';renderVideoZone();}
+function addVidF(fid){const inp=document.getElementById('vinF');const v=parseVid(inp.value);if(!v){alert('유튜브 또는 인스타그램 링크를 붙여넣어 주세요.');return;}const tinp=document.getElementById('vtitleF');const title=tinp?tinp.value.trim():'';const list=vstore.get('vfvids:'+fid);list.push({type:v.type,id:v.id,url:v.url,vertical:!!v.vertical,title,ts:Date.now()});vstore.set('vfvids:'+fid,list);inp.value='';if(tinp)tinp.value='';renderVideoZone();}
 function delVidF(fid,i){const list=vstore.get('vfvids:'+fid);list.splice(i,1);vstore.set('vfvids:'+fid,list);renderVideoZone();}
-function vidItemsF(fid){const list=vstore.get('vfvids:'+fid);if(!list.length)return '<div class="vempty">이 폴더에 영상이 없습니다. 아래에 링크를 붙여넣어 추가하세요.</div>';return list.map((v,i)=>vItem(v,`delVidF('${fid}',${i})`)).join('');}
+function renameVidF(fid,i){const list=vstore.get('vfvids:'+fid);const v=list[i];if(!v)return;const t=prompt('영상 제목 (예: 이두 케이블 컬, 삼두 푸쉬다운)',v.title||'');if(t===null)return;v.title=t.trim();vstore.set('vfvids:'+fid,list);renderVideoZone();}
+function vidItemsF(fid){const list=vstore.get('vfvids:'+fid);if(!list.length)return '<div class="vempty">이 폴더에 영상이 없습니다. 아래에 링크를 붙여넣어 추가하세요.</div>';return list.map((v,i)=>{const mv=`<div class="vmove"><button class="vmv" ${i===0?'disabled':''} onclick="moveVidF('${fid}',${i},-1)">▲</button><button class="vmv" ${i===list.length-1?'disabled':''} onclick="moveVidF('${fid}',${i},1)">▼</button></div>`;return vItem(v,`delVidF('${fid}',${i})`,`renameVidF('${fid}',${i})`,mv,i+1);}).join('');}
+function moveVidF(fid,i,dir){const list=vstore.get('vfvids:'+fid);const j=i+dir;if(j<0||j>=list.length)return;const t=list[i];list[i]=list[j];list[j]=t;vstore.set('vfvids:'+fid,list);renderVideoZone();}
 function renderVideoZone(){active.clear();const folders=getFolders();
   if(curFolder&&!folders.some(f=>f.id===curFolder))curFolder=null;
   if(!curFolder&&folders.length)curFolder=folders[0].id;
   let h=`<div class="vz-top"><div class="vz-title">📌 내 영상 존</div><button class="vaddbtn" onclick="addFolder()">＋ 새 폴더</button></div>`;
-  h+=`<div class="vz-sub">폴더를 만들어 영상을 분류해 저장하세요. 유튜브는 앱에서 바로 재생, 인스타는 탭하면 인스타로 이동. 이 기기에 저장됩니다.</div>`;
-  if(!folders.length){h+=`<div class="vempty" style="margin-top:8px;padding:16px">아직 폴더가 없습니다.<br><b>＋ 새 폴더</b>를 눌러 "가슴 루틴", "어깨 뽐뿌" 같은 폴더를 만들어 보세요.</div>`;mainEl.innerHTML=h;return;}
+  h+=`<div class="vz-sub">폴더로 부위를 나눠 저장하세요. 영상은 제목·순서(▲▼)를 편집할 수 있습니다. 유튜브는 앱에서 재생, 인스타는 탭하면 이동. 이 기기에 저장됩니다.</div>`;
+  if(!folders.length){h+=`<div class="vempty" style="margin-top:8px;padding:16px">아직 폴더가 없습니다.<br>아래 버튼으로 부위별 폴더를 한 번에 만들거나, <b>＋ 새 폴더</b>로 직접 만드세요.<br><br><button class="vaddbtn" onclick="addPresetFolders()">부위별 폴더 한 번에 만들기</button><br><span style="font-size:10.5px;color:var(--dim2)">가슴·등·어깨·이두·삼두·하체·복근·유산소</span></div>`;mainEl.innerHTML=h;return;}
   h+=`<div class="fchips">`+folders.map(f=>`<button class="fchip${f.id===curFolder?' on':''}" onclick="selFolder('${f.id}')">${esc(f.name)}<span class="fc-n">${vstore.get('vfvids:'+f.id).length}</span></button>`).join('')+`</div>`;
   const cf=folders.find(f=>f.id===curFolder);
   h+=`<div class="fhead"><div class="fname">${esc(cf.name)}</div><button class="ficon" onclick="renameFolder('${cf.id}')">이름변경</button><button class="ficon del" onclick="delFolder('${cf.id}')">폴더삭제</button></div>`;
-  h+=`<div class="vid-add"><input class="vinput" id="vinF" placeholder="유튜브/인스타 링크 붙여넣기"><button class="vaddbtn" onclick="addVidF('${cf.id}')">추가</button></div>`;
+  h+=`<div class="vid-add"><input class="vinput" id="vtitleF" placeholder="제목 (예: 이두 케이블 컬) — 선택"><input class="vinput" id="vinF" placeholder="유튜브/인스타 링크 붙여넣기"><button class="vaddbtn" onclick="addVidF('${cf.id}')">추가</button></div>`;
   h+=`<div class="vid-list">${vidItemsF(cf.id)}</div>`;
   mainEl.innerHTML=h;}
 let mode='train';
